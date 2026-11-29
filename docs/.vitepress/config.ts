@@ -11,80 +11,44 @@ import type { NavItemType, SidebarItemType } from '@viteplus/versions';
 import { defineVersionedConfig } from '@viteplus/versions';
 
 /**
- * One documentation page, in the form both the nav and the sidebar accept.
+ * The top bar of the v1 lines, which all carry the same three components.
  */
 
-interface PageInterface {
-    text: string;
-    link: string;
-}
+const versionOneNav: Array<NavItemType> = [
+    { text: 'Home', link: '/' },
+    { text: 'Guide', link: '/guide' },
+    {
+        text: 'Components',
+        items: [
+            { text: 'ANSI', link: '/guide/ansi' },
+            { text: 'xTerm', link: '/guide/xterm' },
+            { text: 'Shadow', link: '/guide/shadow' }
+        ]
+    },
+    { component: 'VersionSwitcher' }
+];
 
 /**
- * The pages one version carries, grouped by the section they sit under.
- */
-
-interface VersionPagesInterface {
-    components: Array<PageInterface>;
-}
-
-/**
- * Every page any version has ever carried, named once so a version lists names rather than links.
- */
-
-const Pages = {
-    ansi: { text: 'ANSI', link: '/guide/ansi' },
-    xterm: { text: 'xTerm', link: '/guide/xterm' },
-    shadow: { text: 'Shadow', link: '/guide/shadow' }
-} as const satisfies Record<string, PageInterface>;
-
-/**
- * What each version carries, keyed by the directory it is archived under, `root` being the current line.
+ * The sidebar of the v1 lines.
  *
  * @remarks
- * A version key does not inherit from `root` in `@viteplus/versions`, so each one states its whole set.
- * Stating it as pages rather than as two trees is what keeps that from being written twice per version.
+ * A version key does not inherit from `root`, and a missing key falls back to it,
+ * so every archived v1 line names this tree rather than showing the v2 pages.
  */
 
-const VersionPages: Record<string, VersionPagesInterface> = {
-    root: {
-        components: [ Pages.ansi, Pages.xterm, Pages.shadow ]
+const versionOneSidebar: Array<SidebarItemType> = [
+    { text: 'Getting Started', link: '/guide' },
+    { text: 'Release Notes', link: '/release' },
+    {
+        text: 'Components',
+        collapsed: false,
+        items: [
+            { text: 'ANSI', link: '/guide/ansi' },
+            { text: 'xTerm', link: '/guide/xterm' },
+            { text: 'Shadow', link: '/guide/shadow' }
+        ]
     }
-};
-
-/**
- * Builds one version's top bar from the pages it carries.
- */
-
-function navOf({ components }: VersionPagesInterface): Array<NavItemType> {
-    return [
-        { text: 'Home', link: '/' },
-        { text: 'Guide', link: '/guide' },
-        { text: 'Components', items: components },
-        { component: 'VersionSwitcher' }
-    ];
-}
-
-/**
- * Builds one version's sidebar from the pages it carries.
- */
-
-function sidebarOf({ components }: VersionPagesInterface): Array<SidebarItemType> {
-    return [
-        { text: 'Getting Started', link: '/guide' },
-        { text: 'Release Notes', link: '/release' },
-        { text: 'Components', collapsed: false, items: components }
-    ];
-}
-
-/**
- * Runs a builder over every version and keys the results the way the plugin expects.
- */
-
-function perVersion<T>(build: (pages: VersionPagesInterface) => T): Record<string, T> {
-    return Object.fromEntries(
-        Object.entries(VersionPages).map(([ version, pages ]) => [ version, build(pages) ])
-    );
-}
+];
 
 /**
  * Doc config
@@ -93,7 +57,7 @@ function perVersion<T>(build: (pages: VersionPagesInterface) => T): Record<strin
 export default defineVersionedConfig({
     title: 'xAnsi',
     base: '/xAnsi/',
-    description: 'A lightweight ANSI utility library for styling terminal output',
+    description: 'Terminal styling and a fast, diffing TUI layer for Node.js',
     head: [
         [ 'link', { rel: 'icon', type: 'image/png', href: '/xAnsi/logo.png' }],
         [ 'meta', { name: 'theme-color', content: '#ff7e17' }],
@@ -104,7 +68,7 @@ export default defineVersionedConfig({
         ]
     ],
     versionsConfig: {
-        current: 'v1.3.x',
+        current: 'v2.0.x',
         versionSwitcher: false
     },
     themeConfig: {
@@ -114,8 +78,86 @@ export default defineVersionedConfig({
             provider: 'local'
         },
 
-        nav: perVersion(navOf),
-        sidebar: perVersion(sidebarOf),
+        nav: {
+            root: [
+                { text: 'Home', link: '/' },
+                { text: 'Guide', link: '/guide' },
+                {
+                    text: 'Styling',
+                    items: [
+                        { text: 'xTerm', link: '/guide/xterm' },
+                        { text: 'Text', link: '/guide/text' }
+                    ]
+                },
+                {
+                    text: 'Terminal',
+                    items: [
+                        { text: 'Control', link: '/guide/control' },
+                        { text: 'Queries', link: '/guide/queries' },
+                        { text: 'Escape Sequences', link: '/guide/escape' }
+                    ]
+                },
+                {
+                    text: 'Screen',
+                    items: [
+                        { text: 'Screen', link: '/guide/screen' },
+                        { text: 'Layout', link: '/guide/layout' },
+                        { text: 'Widgets', link: '/guide/widgets' },
+                        { text: 'Events', link: '/guide/events' }
+                    ]
+                },
+                {
+                    text: 'Recipes',
+                    items: [{ text: 'Live Test Runner', link: '/guide/test-runner' }]
+                },
+                { component: 'VersionSwitcher' }
+            ],
+            'v1.3.x': versionOneNav,
+            'v1.2.x': versionOneNav,
+            'v1.1.x': versionOneNav
+        },
+
+        sidebar: {
+            root: [
+                { text: 'Getting Started', link: '/guide' },
+                { text: 'Release Notes', link: '/release' },
+                {
+                    text: 'Styling',
+                    collapsed: false,
+                    items: [
+                        { text: 'xTerm', link: '/guide/xterm' },
+                        { text: 'Text', link: '/guide/text' }
+                    ]
+                },
+                {
+                    text: 'Terminal',
+                    collapsed: false,
+                    items: [
+                        { text: 'Control', link: '/guide/control' },
+                        { text: 'Queries', link: '/guide/queries' },
+                        { text: 'Escape Sequences', link: '/guide/escape' }
+                    ]
+                },
+                {
+                    text: 'Screen',
+                    collapsed: false,
+                    items: [
+                        { text: 'Screen', link: '/guide/screen' },
+                        { text: 'Layout', link: '/guide/layout' },
+                        { text: 'Widgets', link: '/guide/widgets' },
+                        { text: 'Events', link: '/guide/events' }
+                    ]
+                },
+                {
+                    text: 'Recipes',
+                    collapsed: false,
+                    items: [{ text: 'Live Test Runner', link: '/guide/test-runner' }]
+                }
+            ],
+            'v1.3.x': versionOneSidebar,
+            'v1.2.x': versionOneSidebar,
+            'v1.1.x': versionOneSidebar
+        },
 
         socialLinks: [
             { icon: 'github', link: 'https://github.com/remotex-labs/xAnsi' },
