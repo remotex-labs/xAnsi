@@ -4,24 +4,26 @@
 
 declare global {
     /**
-     * Environment variable flag that indicates if color output should be disabled.
+     * The global switch that turns every {@link xterm} chain into plain text.
      *
-     * @default undefined
+     * @defaultValue undefined
      *
      * @remarks
-     * When set to true, this constant signals that ANSI color codes should not be used
-     * in terminal output. This follows the NO_COLOR standard (https://no-color.org/)
-     * for respecting user preferences about colored output.
+     * When it is `true`, every chain returns its text unstyled, following the NO_COLOR convention.
+     * The chain reads this global and never reads `process.env.NO_COLOR`,
+     * so a program that honors the environment variable copies it across at startup.
      *
-     * Applications should check this value before generating colored terminal output
-     * and disable colors when it's set to true.
+     * @example
+     * ```ts
+     * globalThis.NO_COLOR = process.env.NO_COLOR ? true : undefined;
+     * xterm.red('plain'); // 'plain'
+     * ```
      *
-     * @see https://no-color.org/ - The NO_COLOR standard specification
-     *
+     * @see https://no-color.org/
      * @since 1.0.0
      */
 
-    declare var NO_COLOR: true | undefined;
+    var NO_COLOR: true | undefined;
 }
 
 export {};
