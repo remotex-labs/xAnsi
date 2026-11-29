@@ -23,16 +23,19 @@
             "@services/*": [
                 "./src/services/*"
             ],
-            "@providers/*": [
-                "./src/providers/*"
+            "@constants/*": [
+                "./src/constants/*"
             ],
             "@components/*": [
                 "./src/components/*"
+            ],
+            "@providers/*": [
+                "./src/providers/*"
             ]
         }
     },
     "include": [
-        "src/index.ts",
+        "**/*.ts",
         "includes/global.d.ts"
     ],
     "exclude": [
