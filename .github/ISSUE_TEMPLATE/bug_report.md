@@ -11,12 +11,12 @@ A clear and concise description of what is wrong.
 
 **Reproduction**
 
-Minimal code that reproduces the issue.
+The smallest script that shows the problem.
 
 ```ts
-import { xterm } from '@remotex-labs/xansi';
+import { Screen, xterm } from '@remotex-labs/xansi';
 
-console.log(xterm.red('...'));
+// the styled text, sequence, or screen setup that misbehaves
 ```
 
 **Expected behavior**
@@ -38,7 +38,8 @@ Error: ...
 |-------------------------------|-|
 | `@remotex-labs/xansi` version | |
 | Node.js version               | |
-| Bundler                       | |
+| Terminal and its version      | |
+| `TERM` value                  | |
 | OS                            | |
 
 **Checklist**
