@@ -18,7 +18,7 @@ Search [existing issues](https://github.com/remotex-labs/xAnsi/issues) first to 
 
 ## Development setup
 
-xAnsi uses [pnpm](https://pnpm.io) and requires Node.js 20 or later.
+xAnsi uses [pnpm](https://pnpm.io) and requires Node.js 22 or later.
 
 ```bash
 git clone https://github.com/remotex-labs/xAnsi.git
@@ -33,7 +33,6 @@ pnpm install
 | `pnpm build`         | Build the project to `dist/`.                            |
 | `pnpm dev`           | Build in watch mode.                                     |
 | `pnpm test`          | Run the test suite (xJet).                               |
-| `pnpm test:coverage` | Run tests with coverage.                                 |
 | `pnpm lint`          | Run markdownlint, ESLint, and the TypeScript type check. |
 | `pnpm build:clean`   | Remove `dist/` and rebuild from scratch.                 |
 | `pnpm docs:dev`      | Serve the VitePress docs locally.                        |
@@ -64,13 +63,13 @@ Keep pull requests small and focused; they are easier to review and merge.
 
 ## Commit messages
 
-Follow the existing history: a lowercase area prefix, a colon, then an imperative summary.
+Follow the existing history: the area the change lives in, a colon, then a capitalized imperative summary.
 
 ```text
-xterm.component: Add bright background colors
-shadow.service: Fix trailing cells after a shorter line
-ansi.component: Add CURSOR_LINE_START
-docs: Rewrite the ShadowRenderer guide
+xterm.service: Add bright background colors
+screen.service: Skip terminal reports in the key reader
+sequence.provider: Add the scroll region builder
+docs: Rewrite the Screen guide
 ```
 
 - The prefix is a place, not a category. Use the file, module, or folder the change lives in - not a Conventional
@@ -83,7 +82,7 @@ docs: Rewrite the ShadowRenderer guide
 
 - Write **TypeScript** with explicit types; avoid `any`.
 - Document every exported symbol with **TSDoc**, including an `@since` tag. Keep the tag order consistent with the
-  rest of the codebase: description, `@param`, `@returns`, `@throws`, `@remarks`, `@example`, `@see`, `@since`.
+  rest of the codebase: description, `@typeParam`, `@param`, `@returns`, `@throws`, `@remarks`, `@example`, `@see`, `@since`.
 - Keep functions small, pure, and testable.
 - Match the surrounding style; `pnpm lint` enforces formatting, imports, and the type check.
 
@@ -92,27 +91,31 @@ docs: Rewrite the ShadowRenderer guide
 xAnsi ships an ESM build that a bundler is expected to prune. Keep it that way:
 
 - Named exports only - no default export, and no barrel that re-exports a namespace object.
-- No top-level side effects. A value built by calling a function at module scope needs a `/*#__PURE__*/`
-  annotation, as `xterm` has, so a bundler may drop it.
-- New public API belongs in the component or service it lives with, and is re-exported from `src/index.ts`. Each
-  entry point in `exports` is its own subpath, so a consumer can import one component without the rest.
+- No code runs on import. A module holds declarations and plain object literals only - no function call, `new`,
+  or `enum` at module scope. Use an `as const` object where an enum would go, as `PrivateMode` does, and build
+  anything costly lazily on first use.
+- New public API belongs in the component, provider, or service it lives with, and is re-exported from
+  `src/index.ts`, the package's single entry point.
 
 ## Tests
 
 Tests use **xJet**. Place a `*.spec.ts` file next to the code it covers, and assert the observable behavior of the unit.
 
 ```ts
-import { stripAnsi } from './ansi.component';
+import { strip } from '@components/text.component';
 
-describe('stripAnsi', () => {
-    test('removes style sequences and keeps the text', () => {
-        expect(stripAnsi('\x1b[31mError!\x1b[39m')).toBe('Error!');
+describe('strip', () => {
+    test('should remove style sequences and keep the text', () => {
+        expect(strip('\x1b[31mError!\x1b[39m')).toBe('Error!');
     });
 });
 ```
 
-Cover edge cases: empty input, invalid arguments that should throw, and the boundaries of each option - a write
-past the viewport edge, a scroll past the end of the content, a hex string of the wrong length.
+Name the spec after its source with the dot turned into a dash: `text.component.ts` is tested by
+`text-component.spec.ts`. Run one file with `npx xjet -s '**/text-component.spec.ts'`.
+
+Cover edge cases: empty input, invalid arguments that should throw, and the boundaries of each option - a node drawn
+past the screen edge, a list scrolled past its last row, a hex string of the wrong length.
 
 ## Documentation
 
