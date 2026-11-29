@@ -1,4 +1,4 @@
-<!-- Tip: use a Conventional Commits title (feat:, fix:, docs: ...) so a label is applied automatically. -->
+<!-- Tip: title the pull request like a commit - the file or folder it changes, a colon, then an imperative summary (screen.service: Fix ...). -->
 
 ## What and why
 
