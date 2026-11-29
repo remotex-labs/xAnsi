@@ -11,7 +11,7 @@ Describe the situation that led you to need this feature. Focus on the use case,
 
 **Proposed solution**
 
-How would you like this to work? Include an API sketch if you have one.
+How would you like this to work? Include a sketch of the API if you have one.
 
 ```ts
 import { xterm } from '@remotex-labs/xansi';
