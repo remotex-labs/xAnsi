@@ -6,25 +6,26 @@
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
 [![CI](https://github.com/remotex-labs/xAnsi/actions/workflows/ci.yml/badge.svg)](https://github.com/remotex-labs/xAnsi/actions/workflows/ci.yml)
 [![Discord](https://img.shields.io/discord/1364348850696884234?logo=Discord&label=Discord)](https://discord.gg/psV9grS9th)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/remotex-labs/xAnsi)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/remotex-labs/xAnsi)
 
-`@remotex-labs/xansi` is a dependency-free ANSI toolkit for the terminal. It styles text through a chainable,
-type-checked API, carries the escape sequences that move and clear the cursor, and renders a scrollable viewport
-that redraws only the cells that changed.
+`@remotex-labs/xansi` is a terminal toolkit for Node.js. It styles text through a chainable, type-checked API,
+builds the escape sequences that control and query the terminal, and draws full-screen interfaces that redraw only
+the cells that changed.
 
 ## Key Features
 
-- **Chainable styling**: `xterm.bold.red`, `rgb()`, and `hex()` compose into one chain, and each property returns a
-  fresh one.
+- **Chainable styling**: `xterm.bold.red`, `rgb()`, and `hex()` compose into one chain, and an inner style closes
+  back into the outer one instead of resetting the line.
 - **Type-checked combinations**: the chain type tracks what it carries, so a second foreground or background color
   is a compile-time error.
-- **Terminal control**: `ANSI` constants and `moveCursor` for clearing, hiding, saving, and positioning, plus
-  `stripAnsi` to take the styling back out.
-- **Shadow renderer**: a virtual viewport that diffs a content buffer against the screen and writes only the cells
-  that differ.
-- **Scrolling and resizing**: hold content taller than the terminal, scroll it by row, and move or resize the
-  viewport at runtime.
-- **Small and tree-shakeable**: no dependencies, ESM and CommonJS, and a subpath per component.
+- **Terminal control**: `cursor`, `erase`, `scroll`, `edit`, and `osc` build every sequence as a string, with named
+  modes in `PrivateMode` and `CursorStyle`.
+- **Terminal queries**: ask for the cursor position, the size, the supported features, and the background color.
+- **Screen**: a cell grid that diffs each frame and writes only what changed, with layout, focus, keys, mouse,
+  resize handling, and typed events.
+- **Widgets**: `Log`, `List`, `Progress`, `Spinner`, and `Dialog`, built on `Node`, `Text`, and `Box`.
+- **Text that measures right**: `width`, `wrap`, and `strip` count wide characters, emoji, and styled text correctly.
+- **No code on import**: the module only declares, so a bundler drops whatever a project never uses.
 
 ## Installation
 
@@ -32,7 +33,7 @@ that redraws only the cells that changed.
 npm install @remotex-labs/xansi
 ```
 
-Requires Node.js 20 or newer. The browser build works through any bundler.
+Requires Node.js 22 or newer. ESM and CommonJS ship from a single entry point.
 
 ## Usage
 
@@ -49,8 +50,9 @@ console.log(xterm.bold.yellow('Bold yellow'));
 console.log(xterm.rgb(255, 100, 50)('RGB text'));
 console.log(xterm.bgHex('#3498db')('Hex background'));
 
-// Chained
+// Chained and nested
 console.log(xterm.bold.hex('#ff5733').bgHex('#333')('Styled text'));
+console.log(xterm.red(`error in ${ xterm.bold('main.ts') } at line 4`));
 
 // Tagged templates
 const name = 'Alice';
@@ -70,43 +72,54 @@ Set `globalThis.NO_COLOR` and every chain returns its text unstyled, following t
 ### Controlling the terminal
 
 ```ts
-import { ANSI, moveCursor, stripAnsi, writeRaw, xterm } from '@remotex-labs/xansi';
+import { cursor, erase, osc, strip, xterm } from '@remotex-labs/xansi';
 
-writeRaw(ANSI.HIDE_CURSOR);
-writeRaw(ANSI.CLEAR_SCREEN);
+process.stdout.write(cursor.hide() + erase.screen() + cursor.to(5, 10) + 'Text at row 5, column 10');
+process.stdout.write(cursor.show());
 
-writeRaw(moveCursor(5, 10));
-writeRaw('Text at row 5, column 10');
-
-writeRaw(ANSI.SHOW_CURSOR);
-
-stripAnsi(xterm.red('Error!')); // 'Error!'
+console.log(osc.hyperlink('the docs', 'https://remotex-labs.github.io/xAnsi/'));
+strip(xterm.red('Error!')); // 'Error!'
 ```
 
-### Rendering a viewport
+### Asking the terminal
 
 ```ts
-import { ShadowRenderer } from '@remotex-labs/xansi';
+import { getCursorPosition, isDarkBackground } from '@remotex-labs/xansi';
 
-const renderer = new ShadowRenderer(10, 40, 0, 0);
-
-renderer.writeText(0, 0, 'Hello Shadow Renderer');
-renderer.writeBlock(2, 0, 'Line 1\nLine 2\nLine 3');
-renderer.render();
+await getCursorPosition();                          // { row: 12, column: 1 }
+const dark = await isDarkBackground().catch(() => true);
 ```
 
-`ShadowRenderer` keeps a content buffer and a view buffer, diffs them on every `render()`, and writes only the
-cells that differ. Content taller than the viewport is reached with the `scroll` accessor.
-
-### Optimizing bundle size
-
-Every component has its own subpath, so a bundler can drop the ones a project never imports:
+### Drawing a screen
 
 ```ts
-import { xterm } from '@remotex-labs/xansi/xterm.component';
-import { ANSI, writeRaw } from '@remotex-labs/xansi/ansi.component';
-import { ShadowRenderer } from '@remotex-labs/xansi/shadow.service';
+import { Screen, Log, List, Progress, column, row } from '@remotex-labs/xansi';
+
+const list = new List([ 'build', 'test', 'deploy' ]);
+const log = new Log();
+const bar = new Progress();
+
+const screen = new Screen(
+    column(
+        row(list.set({ width: 20 }), log).set({ border: 'round', title: 'App', grow: 1 }),
+        bar
+    ),
+    { capture: log }
+);
+
+bar.set({ value: 40, label: '40%' });
+screen.on('key', ({ key, used }) => {
+    if (!used && key.name === 'q') screen.close();
+});
 ```
+
+The screen takes over the terminal, redraws only the cells that changed, and puts the terminal back on close,
+on Ctrl-C, and on a crash.
+
+### Migrating from v1
+
+`ANSI`, `moveCursor`, `writeRaw`, `stripAnsi`, `ShadowRenderer`, and the subpath imports are gone.
+The [release notes](https://remotex-labs.github.io/xAnsi/release) map each one to its v2 replacement.
 
 ## Documentation
 
