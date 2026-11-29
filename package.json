@@ -6,9 +6,9 @@
     "module": "./dist/esm/index.js",
     "author": "Garefild",
     "version": "1.0.0-local",
-    "license": "Mozilla Public License Version 2.0",
+    "license": "MPL-2.0",
     "homepage": "https://remotex-labs.github.io/xAnsi",
-    "description": "A lightweight ANSI utility library for styling terminal output",
+    "description": "Terminal styling, control, and queries, plus a diffing screen with layout and widgets for Node.js",
     "sideEffects": false,
     "repository": {
         "type": "git",
@@ -19,11 +19,14 @@
     },
     "keywords": [
         "cli",
-        "nasi",
+        "tui",
+        "ansi",
         "xansi",
         "color",
-        "shadow",
         "colors",
+        "cursor",
+        "screen",
+        "widgets",
         "terminal",
         "formatting",
         "ansi-colors",
@@ -51,7 +54,6 @@
         "build:clean":      "rm -rf ./dist && xBuild",
 
         "test":             "xjet",
-        "test:coverage":    "xjet --coverage",
 
         "lint":             "pnpm lint:md && pnpm lint:eslint && pnpm lint:typescript",
         "lint:md":          "markdownlint \"**/*.md\" --ignore node_modules",
