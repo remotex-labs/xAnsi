@@ -108,7 +108,12 @@ export default defineVersionedConfig({
                 },
                 {
                     text: 'Recipes',
-                    items: [{ text: 'Live Test Runner', link: '/guide/test-runner' }]
+                    items: [
+                        { text: 'Live Test Runner', link: '/guide/test-runner' },
+                        { text: 'Inline Progress Bars', link: '/guide/progress' },
+                        { text: 'Package Picker', link: '/guide/package-picker' },
+                        { text: 'Release Dashboard', link: '/guide/release-dashboard' }
+                    ]
                 },
                 { component: 'VersionSwitcher' }
             ],
@@ -151,7 +156,12 @@ export default defineVersionedConfig({
                 {
                     text: 'Recipes',
                     collapsed: false,
-                    items: [{ text: 'Live Test Runner', link: '/guide/test-runner' }]
+                    items: [
+                        { text: 'Live Test Runner', link: '/guide/test-runner' },
+                        { text: 'Inline Progress Bars', link: '/guide/progress' },
+                        { text: 'Package Picker', link: '/guide/package-picker' },
+                        { text: 'Release Dashboard', link: '/guide/release-dashboard' }
+                    ]
                 }
             ],
             'v1.3.x': versionOneSidebar,

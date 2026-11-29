@@ -1,8 +1,7 @@
 # Getting Started
 
-xAnsi is a dependency-free ANSI toolkit for the terminal. It styles text with a chainable, type-checked API,
-carries the escape sequences that move and clear the cursor, and renders a scrollable viewport that redraws only
-the cells that changed.
+xAnsi is a terminal toolkit for Node.js. It styles text with a chainable, type-checked API, builds the escape
+sequences that control the terminal, and draws full-screen interfaces that redraw only the cells that changed.
 
 ## Install
 
@@ -22,7 +21,7 @@ yarn add @remotex-labs/xansi
 
 :::
 
-xAnsi requires Node.js 20 or newer. It ships both ESM and CommonJS, and the browser build works through any bundler.
+xAnsi requires Node.js 22 or newer and ships both ESM and CommonJS from a single entry point.
 
 ## Style some text
 
@@ -32,64 +31,72 @@ import { xterm } from '@remotex-labs/xansi';
 console.log(xterm.red('Something went wrong'));
 console.log(xterm.bold.yellow('Careful'));
 console.log(xterm.hex('#3498db').bgHex('#101010')('Custom colors'));
-
-const name = 'Alice';
-console.log(xterm.cyan`Hello ${ name }!`);
+console.log(xterm.green`Done in ${ 412 }ms`);
 ```
 
-Each property returns a new chain, so nothing is shared between two styled strings. The type of the chain tracks
-what has already been applied: a second foreground color, or a second background color, is a compile-time error.
+A chain is a value, so name it once and reuse it. Styles nest: an inner style closes back into the outer one rather
+than resetting the line. See [xTerm](/guide/xterm).
 
-## Control the terminal
+## Draw a screen
 
 ```ts
-import { ANSI, moveCursor, writeRaw } from '@remotex-labs/xansi';
+import { Screen, Log, List, Progress, column, row } from '@remotex-labs/xansi';
 
-writeRaw(ANSI.HIDE_CURSOR);
-writeRaw(ANSI.CLEAR_SCREEN);
-writeRaw(moveCursor(5, 10));
-writeRaw('Text at row 5, column 10');
-writeRaw(ANSI.SHOW_CURSOR);
+const list = new List([ 'build', 'test', 'deploy' ]);
+const log = new Log();
+const bar = new Progress();
+
+const screen = new Screen(
+    column(
+        row(list.set({ width: 20 }), log).set({ border: 'round', title: 'App', grow: 1 }),
+        bar
+    ),
+    { capture: log }
+);
+
+list.onSubmit = (): void => console.log(`ran ${ list.value }`);   // lands inside the log
+bar.set({ value: 40, label: '40%' });
+
+screen.on('key', ({ key, used }) => {
+    if (!used && key.name === 'q') screen.close();
+});
 ```
 
-## Render a viewport
+The screen takes over the terminal on the alternate buffer and hides the cursor.
+The arrows move the list, Tab moves the focus to the log, and `q` closes the screen and puts the terminal back.
 
-```ts
-import { ShadowRenderer } from '@remotex-labs/xansi';
+Three rules cover most of the API:
 
-const renderer = new ShadowRenderer(10, 40, 0, 0);
-renderer.writeText(0, 0, 'Hello Shadow Renderer');
-renderer.render();
-```
-
-`ShadowRenderer` keeps a content buffer and a view buffer, diffs them on every `render()`, and writes only the
-cells that differ. Content taller than the viewport is reached with the `scroll` accessor rather than by redrawing.
-
-## Import only what you need
-
-Every component has its own subpath, so a bundler can drop the ones a project never imports:
-
-```ts
-import { xterm } from '@remotex-labs/xansi/xterm.component';
-import { ANSI, writeRaw } from '@remotex-labs/xansi/ansi.component';
-import { ShadowRenderer } from '@remotex-labs/xansi/shadow.service';
-```
-
-The package is side-effect free and the `xterm` chain is marked pure, so the root import tree-shakes as well.
+- **Change a node with `set()`.** `bar.set({ value: 40 })` assigns the fields and asks for a redraw.
+  Any number of changes inside one frame cost a single draw.
+- **Lay out with `row`, `column`, and sizes.** `width` and `height` fix a size, `grow` shares the free room,
+  and a node without either takes its content height. See [Layout](/guide/layout).
+- **Listen with `screen.on()`.** Every key, focus change, resize, and frame arrives as a typed event.
+  See [Events](/guide/events).
 
 ## Disabling color
 
 Set `globalThis.NO_COLOR` and every chain returns its text unstyled, following the
-[NO_COLOR](https://no-color.org/) convention. The escape sequences in `ANSI` are unaffected, since they move and
-clear rather than color.
+[NO_COLOR](https://no-color.org/) convention.
+
+::: warning 🌱 The global, not the environment variable
+The chain reads `globalThis.NO_COLOR`. It does not read `process.env.NO_COLOR`, so a CLI that wants to honor the
+environment variable copies it across at startup.
+:::
 
 ## Where to go next
 
-- [ANSI](/guide/ansi) - `writeRaw`, `moveCursor`, `stripAnsi`, and the `ANSI` constants.
-- [xTerm](/guide/xterm) - the chainable styling API, its colors, and its type constraints.
-- [Shadow](/guide/shadow) - the virtual renderer, its buffers, scrolling, and viewport.
+- [xTerm](/guide/xterm) - the styling chain, its colors, and its type constraints.
+- [Text](/guide/text) - measuring, wrapping, and stripping styled text.
+- [Terminal Control](/guide/control) - cursor, erase, scroll, edit, and OSC builders.
+- [Terminal Queries](/guide/queries) - cursor position, size, features, and the background color.
+- [Screen](/guide/screen) - how the screen draws, routes keys, and restores the terminal.
+- [Live Test Runner](/guide/test-runner) - a worked example with thousands of rows.
+- [Inline Progress Bars](/guide/progress) - Rich-style bars that stay below the scrolling output.
+- [Package Picker](/guide/package-picker) - a complete app on the alternate screen.
+- [Release Dashboard](/guide/release-dashboard) - a complete app that leaves its last frame in the shell.
 
 ## See also
 
 - [Release Notes](/release)
-- [xTerm](/guide/xterm)
+- [Screen](/guide/screen)

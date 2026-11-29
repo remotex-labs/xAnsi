@@ -1,18 +1,18 @@
 ---
 layout: home
 title: 'xAnsi'
-titleTemplate: 'A lightweight ANSI utility library for styling terminal output'
+titleTemplate: 'Terminal styling and a fast, diffing TUI layer for Node.js'
 hero:
   name: 'xAnsi'
-  text: 'Style, move, and redraw the terminal'
-  tagline: xAnsi is a dependency-free ANSI toolkit - a type-checked styling chain, the escape sequences around it, and a renderer that redraws only what changed.
+  text: 'Style the terminal, then build on it'
+  tagline: A type-checked styling chain, the escape sequences around it, and a screen that redraws only the cells that changed.
   actions:
     - theme: brand
       text: Get Started
       link: ./guide
     - theme: alt
-      text: Components
-      link: ./guide/xterm
+      text: Build a Screen
+      link: ./guide/screen
     - theme: alt
       text: GitHub
       link: https://github.com/remotex-labs/xAnsi
@@ -22,20 +22,20 @@ hero:
 features:
   - title: Chainable styling
     icon: 🎨
-    details: '`xterm.bold.red`, `rgb()`, and `hex()` compose into one chain, and each call returns a fresh one.'
+    details: '`xterm.bold.red`, `rgb()`, and `hex()` compose into one chain. Nested styles restore the outer one instead of resetting it.'
   - title: Type-checked combinations
     icon: 🧠
-    details: The chain type tracks what it carries, so a second foreground or background color is a compile-time error.
-  - title: Terminal control
-    icon: 🕹️
-    details: '`ANSI` constants and `moveCursor` for clearing, hiding, saving, and positioning, plus `stripAnsi` to undo it all.'
-  - title: Shadow renderer
+    details: The chain type tracks what it carries, so a second foreground color or a repeated modifier is a compile-time error.
+  - title: Cell-diffing screen
     icon: 🪟
-    details: A virtual viewport that diffs a content buffer against the screen and writes only the cells that differ.
-  - title: Scrolling and resizing
-    icon: 📜
-    details: Hold content taller or wider than the terminal, scroll it by row, and move or resize the viewport at runtime.
-  - title: Small and tree-shakeable
+    details: Nodes paint into one cell grid, and each frame writes only the cells that changed, in one synchronized update.
+  - title: Layout and widgets
+    icon: 🧱
+    details: Rows, columns, borders, and flexible sizing, plus a log, a list, a progress bar, a spinner, and dialogs.
+  - title: Events for everything
+    icon: 📡
+    details: Keys, focus, resizes, overlays, captured output, and per-frame render stats arrive on one typed stream.
+  - title: Nothing runs on import
     icon: 📦
-    details: No dependencies, ESM and CommonJS, and a subpath per component so a bundler keeps only what you import.
+    details: The module holds only declarations, so importing it allocates nothing and a bundler drops whatever you leave unused.
 ---
